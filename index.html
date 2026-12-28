@@ -1,0 +1,3094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wix Headless, simply · Customer Care basics</title>
+  <link rel="preconnect" href="https://static.parastorage.com" crossorigin>
+  <link rel="stylesheet" href="https://static.parastorage.com/unpkg/@wix/wix-fonts@1.14.0/madefor.min.css">
+  <link rel="stylesheet" href="https://static.parastorage.com/unpkg/@wix/wix-fonts@1.14.0/madeforDisplay.min.css">
+  <style>
+    :root {
+      --ink: #0b1929;
+      --ink-soft: #32536d;
+      --ink-muted: #5a7186;
+      --surface: #ffffff;
+      --stage: #e8edf3;
+      --line: #d8e0ea;
+      --blue: #116dff;
+      --blue-deep: #0d4eab;
+      --blue-glow: rgba(17, 109, 255, 0.12);
+      --blue-tint: #edf4ff;
+      --amber-tint: #fff8eb;
+      --amber-line: #f0c86a;
+      --ok: #0d8050;
+      --radius: 16px;
+      --slide-w: min(1120px, calc(100vw - 3rem));
+      --slide-ratio: 9 / 16;
+      --slide-h: min(calc(var(--slide-w) * var(--slide-ratio)), calc(100vh - 7rem));
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: wix-madefor-text-v2, "Wix Madefor Text", system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--stage);
+    }
+
+    h1, h2, h3, .display {
+      font-family: wix-madefor-display-v2, "Wix Madefor Display", system-ui, sans-serif;
+      font-weight: 400;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+    }
+
+    code {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 0.88em;
+      background: var(--blue-tint);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+      color: var(--blue-deep);
+    }
+
+    /* Stage + single visible slide */
+    .stage {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem 1.5rem 4.5rem;
+      position: relative;
+    }
+
+    .stage::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -20%, var(--blue-glow), transparent),
+        linear-gradient(180deg, #f4f7fa 0%, var(--stage) 100%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .deck {
+      position: relative;
+      z-index: 1;
+      width: var(--slide-w);
+      height: var(--slide-h);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow:
+        0 1px 2px rgba(11, 25, 41, 0.04),
+        0 24px 48px rgba(11, 25, 41, 0.08),
+        0 0 0 1px rgba(11, 25, 41, 0.06);
+      padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1.75rem, 3.5vw, 2.75rem);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(24px) scale(0.985);
+      transition:
+        opacity 0.45s ease,
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.45s;
+      overflow: hidden;
+    }
+
+    .slide.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0) scale(1);
+    }
+
+    .slide.is-exit {
+      opacity: 0;
+      transform: translateX(-20px) scale(0.985);
+    }
+
+    .slide__chrome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: clamp(0.75rem, 2vh, 1.25rem);
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .slide__eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+
+    .slide__index {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slide__body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .slide h2 {
+      font-size: clamp(1.5rem, 2.8vw, 2rem);
+      color: var(--ink);
+      margin-bottom: 0.65rem;
+    }
+
+    .slide .subtitle {
+      font-size: clamp(0.95rem, 1.6vw, 1.1rem);
+      color: var(--ink-soft);
+      max-width: 52ch;
+      margin-bottom: clamp(0.75rem, 1.5vh, 1.25rem);
+    }
+
+    /* Cover */
+    .slide--cover {
+      background: linear-gradient(145deg, #fff 0%, #f8fbff 45%, #edf4ff 100%);
+      justify-content: center;
+      text-align: left;
+    }
+
+    .slide--cover .slide__chrome { border: none; margin-bottom: 0; }
+
+    .slide--cover h1 {
+      font-size: clamp(2.2rem, 4.5vw, 3.25rem);
+      max-width: 12ch;
+      margin-bottom: 1rem;
+      color: var(--ink);
+    }
+
+    .slide--cover .lead {
+      font-size: clamp(1rem, 1.8vw, 1.2rem);
+      color: var(--ink-soft);
+      max-width: 38ch;
+      line-height: 1.55;
+    }
+
+    .cover-accent {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 42%;
+      height: 100%;
+      background: linear-gradient(135deg, transparent 40%, var(--blue-glow) 100%);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      pointer-events: none;
+    }
+
+    .agenda {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 1.75rem;
+    }
+
+    .agenda span {
+      font-size: 0.78rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--line);
+      color: var(--ink-muted);
+    }
+
+  .agenda span.is-here {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    /* Layout helpers */
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      flex: 1;
+      min-height: 0;
+      align-items: center;
+    }
+
+    .split--top {
+      align-items: start;
+    }
+
+    @media (max-width: 800px) {
+      .split { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      background: #fafbfd;
+    }
+
+    .panel--wix {
+      background: var(--blue-tint);
+      border-color: #c5daf8;
+    }
+
+    .panel--user {
+      background: var(--amber-tint);
+      border-color: #f5e0b3;
+    }
+
+    .panel h3 {
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+      color: var(--ink);
+    }
+
+    .panel ul {
+      margin-left: 1rem;
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+    }
+
+    .panel li { margin: 0.25rem 0; }
+
+    .diagram {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .diagram svg {
+      width: 100%;
+      max-width: 100%;
+      max-height: min(200px, 26vh);
+      height: auto;
+      display: block;
+    }
+
+    .banner {
+      margin-top: auto;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .banner--warn {
+      background: var(--amber-tint);
+      border-left: 3px solid var(--amber-line);
+      color: var(--ink);
+    }
+
+    .banner--tip {
+      background: var(--blue-tint);
+      border-left: 3px solid var(--blue);
+      color: var(--ink);
+    }
+
+    /* Blocks grid */
+    .blocks {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      flex: 1;
+      align-content: stretch;
+    }
+
+    @media (max-width: 900px) {
+      .blocks { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .block {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.65rem 0.75rem;
+      background: #fff;
+      font-size: 0.78rem;
+      line-height: 1.35;
+      min-height: 4.25rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .block .num {
+      display: inline-block;
+      width: 1.35rem;
+      height: 1.35rem;
+      line-height: 1.35rem;
+      text-align: center;
+      border-radius: 6px;
+      background: var(--blue-tint);
+      color: var(--blue-deep);
+      font-weight: 600;
+      font-size: 0.7rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .block strong {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--ink);
+      margin-bottom: 0.15rem;
+    }
+
+    .block span { color: var(--ink-muted); }
+
+    .duo-panels {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      flex: 1;
+      align-content: start;
+    }
+
+    @media (max-width: 720px) {
+      .duo-panels { grid-template-columns: 1fr; }
+    }
+
+    .prode-steps {
+      border: 1px solid #c5daf8;
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      background: var(--blue-tint);
+      margin-bottom: 0.75rem;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--ink-soft);
+    }
+
+    .prode-steps ol {
+      margin: 0.35rem 0 0 1.15rem;
+    }
+
+    .prode-steps li { margin: 0.3rem 0; }
+
+    .prode-steps strong { color: var(--ink); }
+
+    .mcp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+      flex: 1;
+      align-content: start;
+      font-size: 0.8rem;
+    }
+
+    .mcp-group {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.65rem 0.75rem;
+      background: #fafbfd;
+    }
+
+    .mcp-group h3 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--blue);
+      margin-bottom: 0.4rem;
+    }
+
+    .mcp-group ul {
+      margin-left: 1rem;
+      color: var(--ink-soft);
+      line-height: 1.4;
+    }
+
+    .mcp-group li { margin: 0.2rem 0; }
+
+    .mcp-group code { font-size: 0.72rem; }
+
+    .skill-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+    }
+
+    .skill-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.5rem 0.65rem;
+      background: #fff;
+    }
+
+    .skill-item b {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--ink);
+      font-family: ui-monospace, monospace;
+      font-weight: 600;
+    }
+
+    .skill-item span { color: var(--ink-muted); }
+
+    .class-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+    }
+
+    .class-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.5rem 0.65rem;
+      background: #fff;
+    }
+
+    .class-item b {
+      display: block;
+      font-size: 0.78rem;
+      font-family: ui-monospace, monospace;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .class-item .class-action {
+      display: block;
+      margin-top: 0.2rem;
+      font-size: 0.74rem;
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    .class-item--wait .class-action { color: #b8860b; }
+    .class-item--esc .class-action { color: var(--blue-deep); }
+
+    .class-item span.eg {
+      display: block;
+      margin-top: 0.25rem;
+      color: var(--ink-muted);
+      font-size: 0.74rem;
+      line-height: 1.35;
+    }
+
+    .compare-duo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin-top: 0.35rem;
+    }
+
+    .compare-duo .panel h3 { font-size: 0.92rem; margin-bottom: 0.35rem; }
+
+    .you-said {
+      font-size: 0.8rem;
+      background: var(--blue-tint);
+      border: 1px solid #c5d9f5;
+      border-radius: 8px;
+      padding: 0.45rem 0.65rem;
+      margin: 0.35rem 0;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+
+    .you-said b {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--blue-deep);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .agent-did {
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      margin: 0.3rem 0 0.5rem;
+      padding-left: 0.5rem;
+      border-left: 3px solid var(--line);
+    }
+
+    .story-table td:first-child {
+      white-space: nowrap;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      vertical-align: top;
+      width: 4.5rem;
+    }
+
+    .flow-3col thead th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .flow-3col td {
+      font-size: 0.76rem;
+      vertical-align: top;
+      line-height: 1.4;
+    }
+
+    .case-bg {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.65rem 0.85rem;
+      background: linear-gradient(135deg, #fafbfd 0%, var(--blue-tint) 100%);
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      line-height: 1.45;
+    }
+
+    .case-bg dt {
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 0.35rem;
+    }
+
+    .case-bg dt:first-child { margin-top: 0; }
+
+    .case-bg dd {
+      margin: 0.15rem 0 0 0;
+    }
+
+    .case-quote {
+      margin-top: 0.55rem;
+      padding: 0.5rem 0.65rem;
+      border-left: 3px solid var(--blue);
+      background: #fff;
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+      color: var(--ink);
+    }
+
+  .case-summary-one {
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+      line-height: 1.45;
+      margin-bottom: 0.55rem;
+      max-width: 52ch;
+    }
+
+    .case-phase {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .case-phase__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.5rem 0.85rem;
+    }
+
+    .case-phase__date {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .case-phase__headline {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0;
+      line-height: 1.35;
+    }
+
+    .case-lanes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+    }
+
+    @media (max-width: 720px) {
+      .case-lanes { grid-template-columns: 1fr; }
+    }
+
+    .case-lane {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.5rem 0.6rem;
+      background: #fff;
+      font-size: 0.76rem;
+      line-height: 1.42;
+      color: var(--ink-soft);
+    }
+
+    .case-lane--you {
+      background: var(--blue-tint);
+      border-color: #c5d9f5;
+    }
+
+    .case-lane label {
+      display: block;
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .case-lane--you label { color: var(--blue-deep); }
+
+    .case-phase__foot {
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+      background: #f6f8fb;
+      border: 1px solid var(--line);
+      line-height: 1.4;
+    }
+
+    .case-phase__foot strong { color: var(--ink); }
+
+    .case-outcome-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+      margin-top: 0.35rem;
+    }
+
+    .case-outcome-grid .case-lane { min-height: 4.5rem; }
+
+    .prompt-box {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 0.72rem;
+      line-height: 1.5;
+      background: #0b1929;
+      color: #e8eef4;
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      white-space: pre-wrap;
+      flex: 1;
+      overflow: auto;
+      max-height: 42vh;
+    }
+
+    .slide--prompt-wide .slide__body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .slide--prompt-wide h2 {
+      font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+      margin-bottom: 0.15rem;
+    }
+
+    .slide--prompt-wide .subtitle {
+      margin-bottom: 0.25rem;
+      font-size: 0.88rem;
+    }
+
+    .prompt-box--wide {
+      font-size: 0.62rem;
+      line-height: 1.45;
+      max-height: 58vh;
+      padding: 0.85rem 1rem;
+    }
+
+    .prompt-box--medium {
+      font-size: 0.6rem;
+      line-height: 1.42;
+      max-height: 48vh;
+    }
+
+    .manual-steps {
+      margin: 0.35rem 0 0;
+      padding-left: 1.15rem;
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      line-height: 1.45;
+    }
+
+    .manual-steps li {
+      margin: 0.4rem 0;
+    }
+
+    .manual-steps a {
+      color: var(--blue);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(17, 109, 255, 0.25);
+    }
+
+    .manual-steps a:hover {
+      border-bottom-color: var(--blue-deep);
+    }
+
+    .manual-steps code {
+      font-size: 0.82em;
+    }
+
+    .you-agent-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin-top: 0.5rem;
+      font-size: 0.82rem;
+    }
+
+    .you-agent-grid > div {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.55rem 0.7rem;
+      background: #fff;
+    }
+
+    .you-agent-grid h3 {
+      margin: 0 0 0.35rem;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .you-agent-grid ul {
+      margin: 0;
+      padding-left: 1.1rem;
+    }
+
+    .setup-list {
+      list-style: none;
+      margin: 0.5rem 0 0;
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+    }
+
+    .setup-list li {
+      position: relative;
+      padding-left: 1.75rem;
+      margin: 0.45rem 0;
+    }
+
+    .setup-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    /* Types */
+    .type-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .type-cards h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.5rem;
+    }
+
+    .chip {
+      font-size: 0.72rem;
+      padding: 0.28rem 0.55rem;
+      border-radius: 6px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--ink-soft);
+    }
+
+    .chip--hi {
+      background: var(--amber-tint);
+      border-color: var(--amber-line);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Classify */
+    .questions {
+      list-style: none;
+      counter-reset: q;
+      margin-bottom: 0.75rem;
+    }
+
+    .questions li {
+      counter-increment: q;
+      position: relative;
+      padding-left: 2rem;
+      margin: 0.45rem 0;
+      font-size: 0.92rem;
+      color: var(--ink-soft);
+    }
+
+    .questions li::before {
+      content: counter(q);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1.4rem;
+      height: 1.4rem;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.4rem;
+    }
+
+  .questions strong { color: var(--ink); }
+
+    .signals {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .signals th {
+      text-align: left;
+      font-weight: 600;
+      color: var(--ink-muted);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.35rem 0.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .signals td {
+      padding: 0.4rem 0.5rem;
+      border-bottom: 1px solid #eef2f6;
+      color: var(--ink-soft);
+      vertical-align: top;
+    }
+
+    .signals tr:last-child td { border-bottom: none; }
+
+    .tag-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      background: var(--blue-tint);
+      color: var(--blue-deep);
+    }
+
+    /* Close slide */
+    .next-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      margin-top: 1.5rem;
+      max-width: 36rem;
+    }
+
+    .next-grid div {
+      padding: 0.65rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+      background: rgba(255,255,255,0.7);
+    }
+
+    .next-grid div b {
+      display: block;
+      color: var(--ink);
+      font-weight: 600;
+      margin-bottom: 0.15rem;
+    }
+
+    /* Part 2 — flow */
+    .flow-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.65rem;
+      min-height: 0;
+    }
+
+    .flow-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr auto 1fr;
+      align-items: center;
+      justify-items: center;
+      gap: 0.2rem 0.15rem;
+      width: 100%;
+      max-width: 36rem;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 720px) {
+      .flow-row {
+        grid-template-columns: 1fr auto 1fr;
+        row-gap: 0.35rem;
+      }
+      .flow-row .flow-arrow:nth-of-type(8),
+      .flow-row .flow-node:nth-of-type(9),
+      .flow-row .flow-arrow:nth-of-type(6),
+      .flow-row .flow-node:nth-of-type(7) {
+        display: none;
+      }
+    }
+
+    .flow-node {
+      padding: 0.5rem 0.65rem;
+      border-radius: 10px;
+      border: 2px solid var(--blue);
+      background: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+      text-align: center;
+      width: 100%;
+      max-width: 6.5rem;
+      min-height: 2.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .flow-node small {
+      display: block;
+      font-weight: 500;
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      margin-top: 0.15rem;
+    }
+
+    .flow-node--route {
+      border-color: #c5d0db;
+      background: #f4f6f9;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    .flow-node--you {
+      border-color: #c5d0db;
+      background: #f6f8fa;
+    }
+
+    .flow-arrow {
+      color: var(--blue);
+      font-size: 1.1rem;
+      font-weight: 600;
+      user-select: none;
+      line-height: 1;
+    }
+
+    .lanes {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 0.75rem;
+      align-items: stretch;
+      width: 100%;
+      max-width: 32rem;
+      margin: 0.5rem auto 0;
+    }
+
+    .lane {
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--line);
+      font-size: 0.82rem;
+    }
+
+    .lane--you {
+      background: #fff;
+      border-color: var(--blue);
+    }
+
+    .lane--agent {
+      background: var(--blue-tint);
+      border-color: #9ec5ff;
+    }
+
+    .lane-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--ink);
+      margin-bottom: 0.35rem;
+    }
+
+    .lane-steps {
+      color: var(--ink-soft);
+      line-height: 1.4;
+    }
+
+    .lane-vline {
+      width: 1px;
+      background: var(--line);
+      align-self: stretch;
+    }
+
+    .flow-branch {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      text-align: center;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      background: #f4f6f9;
+      max-width: 28rem;
+      margin: 0 auto;
+    }
+
+    .steps-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      flex: 1;
+    }
+
+    .steps-table th {
+      text-align: left;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      padding: 0.4rem 0.55rem;
+      border-bottom: 2px solid var(--line);
+    }
+
+    .steps-table td {
+      padding: 0.55rem 0.55rem;
+      border-bottom: 1px solid #eef2f6;
+      vertical-align: top;
+      color: var(--ink-soft);
+    }
+
+    .steps-table td:first-child {
+      font-weight: 600;
+      color: var(--ink);
+      width: 22%;
+      white-space: nowrap;
+    }
+
+    .steps-table tr:last-child td { border-bottom: none; }
+
+    .steps-table td.cursor-na {
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+    }
+
+    .steps-table td.cursor-na em {
+      font-style: normal;
+      font-weight: 500;
+    }
+
+    .channel-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      flex: 1;
+      align-content: start;
+    }
+
+    .channel {
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--line);
+      background: #fafbfd;
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+
+    .channel code {
+      font-size: 0.78rem;
+      word-break: break-all;
+    }
+
+    .channel h3 {
+      font-family: wix-madefor-display-v2, sans-serif;
+      font-size: 0.95rem;
+      margin-bottom: 0.35rem;
+      color: var(--ink);
+    }
+
+    .channel .when {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--blue);
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .channel ul {
+      margin: 0.35rem 0 0 1rem;
+      color: var(--ink-soft);
+    }
+
+    .channel li { margin: 0.2rem 0; }
+
+    .approve-box {
+      border: 2px solid var(--blue);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      background: linear-gradient(180deg, #fff 0%, var(--blue-tint) 100%);
+      margin-bottom: 0.75rem;
+    }
+
+    .approve-box h3 {
+      font-size: 1rem;
+      margin-bottom: 0.5rem;
+      color: var(--ink);
+    }
+
+    .approve-box ol {
+      margin-left: 1.15rem;
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+    }
+
+    .approve-box li { margin: 0.35rem 0; }
+
+    .approve-box strong { color: var(--ink); }
+
+    .reply-flow {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      font-size: 0.8rem;
+    }
+
+    .reply-flow div {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.65rem 0.75rem;
+      text-align: center;
+      background: #fff;
+      color: var(--ink-soft);
+    }
+
+    .reply-flow div b {
+      display: block;
+      color: var(--ink);
+      font-size: 0.85rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .type-tree {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      flex: 1;
+      justify-content: center;
+      padding: 0.25rem 0;
+    }
+
+    .type-tree__root {
+      padding: 0.35rem 1rem;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .type-tree__row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      width: 100%;
+      max-width: 28rem;
+    }
+
+    .type-tree__branch {
+      text-align: center;
+    }
+
+    .type-tree__branch > span {
+      display: block;
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .type-tree__branch--m > span {
+      background: var(--blue-tint);
+      border: 1px solid #9ec5ff;
+    }
+
+    .type-tree__branch--s > span {
+      background: #fafbfd;
+      border: 1px solid var(--line);
+    }
+
+    .type-tree__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      justify-content: center;
+    }
+
+    .rules {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      flex: 1;
+      align-content: start;
+    }
+
+    @media (max-width: 800px) {
+      .rules { grid-template-columns: 1fr; }
+    }
+
+    .rule {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      background: #fafbfd;
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+      line-height: 1.45;
+    }
+
+    .rule strong {
+      display: block;
+      color: var(--ink);
+      font-size: 0.92rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .rule--accent {
+      background: var(--blue-tint);
+      border-color: #c5daf8;
+    }
+
+    .acts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .act {
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid var(--line);
+      font-size: 0.84rem;
+    }
+
+    .act b {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--ink);
+      margin-bottom: 0.2rem;
+    }
+
+    .act span { color: var(--ink-soft); }
+
+    .act--yes { border-left: 3px solid var(--ok, #0d8050); }
+    .act--wait { border-left: 3px solid var(--amber-line); }
+    .act--esc { border-left: 3px solid var(--blue); }
+
+    /* Controls */
+    .controls {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+    }
+
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: var(--blue);
+      width: 0%;
+      z-index: 60;
+      transition: width 0.4s ease;
+    }
+
+    .dots {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .dots button {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: none;
+      background: #c5d0db;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .dots button[aria-current="true"] {
+      background: var(--blue);
+      transform: scale(1.25);
+    }
+
+    .controls__nav button {
+      font-family: inherit;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .controls__nav button:hover:not(:disabled) {
+      border-color: var(--blue);
+      background: var(--blue-tint);
+    }
+
+    .controls__nav button:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .controls__counter {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 4rem;
+      text-align: center;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .speaker-toggle {
+      font-family: inherit;
+      font-size: 0.75rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .notes-panel {
+      position: fixed;
+      bottom: 4.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(560px, calc(100vw - 2rem));
+      max-height: 28vh;
+      overflow: auto;
+      background: var(--ink);
+      color: #e8eef4;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      z-index: 40;
+      display: none;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.2);
+    }
+
+    .notes-panel.is-open { display: block; }
+
+    .notes-panel strong {
+      color: #9ec5ff;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slide { transition: opacity 0.2s, visibility 0.2s; transform: none !important; }
+    }
+
+    @media print {
+      body { overflow: visible; background: #fff; }
+      .stage::before, .controls, .progress, .notes-panel, .hint { display: none !important; }
+      .deck { width: 100%; height: auto; }
+      .slide {
+        position: relative;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        page-break-after: always;
+        box-shadow: none;
+        margin-bottom: 1rem;
+        min-height: 70vh;
+      }
+    }
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.7rem;
+    }
+
+    .faq {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+      background: #fff;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: var(--ink-soft);
+    }
+
+    .faq h3 {
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0;
+      line-height: 1.3;
+      color: var(--ink);
+      margin-bottom: 0.4rem;
+    }
+
+    .you-said {
+      font-size: 1rem;
+      padding: 0.65rem 0.9rem;
+      margin: 0.5rem 0;
+    }
+
+    .agent-did {
+      font-size: 0.95rem;
+      line-height: 1.45;
+      margin: 0.4rem 0 0.9rem;
+      padding-left: 0.75rem;
+    }
+
+    .you-agent-grid ul,
+    .you-agent-grid ol { font-size: 0.92rem; }
+
+    .faq--psg { border-left: 3px solid var(--blue); }
+
+    .next-grid a { color: inherit; }
+  </style>
+</head>
+<body>
+
+  <div class="progress" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
+
+  <main class="stage">
+    <div class="deck" id="deck">
+      <section class="slide slide--cover is-active" data-index="0" data-notes="Basics edition for Customer Care. Goal: answer simple Headless questions with confidence, and hand the rest to PSG. This team does not open bugs or Slack threads.">
+        <div class="cover-accent" aria-hidden="true"></div>
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">DevRel → Customer Care</span>
+          <span class="slide__index">Basics edition</span>
+        </header>
+        <h1>Wix Headless, simply</h1>
+        <p class="lead">
+          What Headless is, how to answer the questions users ask most, and when to hand a case to PSG.
+        </p>
+        <div class="agenda">
+          <span class="is-here">1 · Structure</span>
+          <span>2 · Handle cases</span>
+          <span>3 · Grok Build setup</span>
+          <span>4 · Issue types</span>
+          <span>5 · Common questions</span>
+          <span>6 · Real cases</span>
+        </div>
+      </section>
+
+      <!-- Part 1 -->
+      <section class="slide" data-index="1" data-notes="Front = the user's site, back = Wix. Many Headless users built their site with ChatGPT or another AI tool and expect Editor features. Don't trust the case title.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 1 · Slide 1</span>
+          <span class="slide__index">1 / 4</span>
+        </header>
+        <div class="slide__body">
+          <h2>What is Headless?</h2>
+          <p class="subtitle">
+            The user (or their AI tool) builds what visitors see. Wix runs the business behind it.
+          </p>
+          <div class="duo-panels">
+            <div class="panel panel--user">
+              <h3>Visitors see (the user's site)</h3>
+              <ul style="font-size:0.86rem;color:var(--ink-soft);margin-left:1rem;line-height:1.45;">
+                <li>Pages made with ChatGPT, Claude, Cursor, Base44, Figma, or uploaded files</li>
+                <li>Hosted on <strong>Wix</strong>, or on <strong>another host</strong> (Vercel, Netlify, Base44)</li>
+                <li><strong>No</strong> drag-and-drop Wix Editor for these pages</li>
+              </ul>
+            </div>
+            <div class="panel panel--wix">
+              <h3>Wix runs (business + dashboard)</h3>
+              <ul style="font-size:0.86rem;color:var(--ink-soft);margin-left:1rem;line-height:1.45;">
+                <li>Products, bookings, CMS, members, forms, orders</li>
+                <li>The <strong>dashboard</strong> where the owner manages all of it</li>
+                <li>Ready-made login and checkout pages Wix hosts for them</li>
+              </ul>
+            </div>
+          </div>
+          <p class="banner banner--tip" style="margin-top:0.75rem;">
+            Headless does <strong>not</strong> mean "no Wix". It means the pages visitors see are <strong>not built in the Wix Editor</strong>.
+          </p>
+        </div>
+      </section>
+
+      <section class="slide" data-index="2" data-notes="Six blocks, same on every case. Login app errors and deploy project errors are usually not this team's to debug: ask the agent, PSG if it needs code or auth debugging.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 1 · Slide 2</span>
+          <span class="slide__index">2 / 4</span>
+        </header>
+        <div class="slide__body">
+          <h2>Six building blocks</h2>
+          <p class="subtitle">Same on every case. You rarely need all six. Start with the site and how it was built.</p>
+          <div class="blocks">
+            <div class="block"><span class="num">1</span><strong>Meta site</strong><span>The Wix site in the dashboard. Business data lives here (site ID).</span></div>
+            <div class="block"><span class="num">2</span><strong>Frontend</strong><span>The pages visitors open. Built outside the Editor.</span></div>
+            <div class="block"><span class="num">3</span><strong>Login app</strong><span>Lets the site talk to Wix (products, members, CMS). Often a second app ID on the case.</span></div>
+            <div class="block"><span class="num">4</span><strong>Deploy project</strong><span>Code project for sites published with a coding agent or the CLI (<code>wix release</code>). Not used for uploaded files.</span></div>
+            <div class="block"><span class="num">5</span><strong>URLs</strong><span>Free address (<code>…wix-site-host.com</code>) or the user's own domain.</span></div>
+            <div class="block"><span class="num">6</span><strong>Old Editor site</strong><span>Only when an Editor site was moved to Headless.</span></div>
+          </div>
+          <p class="banner banner--tip">
+            <strong>Collect first:</strong> site ID or URL · how they built and published · what they want to do (or what broke) · a screenshot
+          </p>
+        </div>
+      </section>
+
+      <section class="slide" data-index="3" data-notes="Wix-managed: Wix hosts the pages. Three ways in: uploaded files, AI tool or CLI release, or moving an Editor site. Self-managed: the page lives on their host; Wix is only the backend.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 1 · Slide 3</span>
+          <span class="slide__index">3 / 4</span>
+        </header>
+        <div class="slide__body">
+          <h2>Two types: who hosts the pages?</h2>
+          <div class="type-cards">
+            <div class="panel panel--wix">
+              <h3>Wix-managed</h3>
+              <p style="font-size:0.88rem;color:var(--ink-soft);">Wix hosts what visitors see.</p>
+              <div class="chips">
+                <span class="chip chip--hi">Uploaded site files (ZIP)</span>
+                <span class="chip">AI tool or CLI + <code>wix release</code></span>
+                <span class="chip">Editor → Headless (migration)</span>
+              </div>
+            </div>
+            <div class="panel">
+              <h3>Self-managed</h3>
+              <p style="font-size:0.88rem;color:var(--ink-soft);margin-bottom:0.4rem;">The user hosts the site (Vercel, Netlify, Base44, Lovable, own server). Wix is the backend only.</p>
+              <ul style="font-size:0.86rem;color:var(--ink-soft);margin-left:1rem;">
+                <li>Their site connects to Wix through a login app</li>
+                <li>Dashboard and business data stay on Wix</li>
+                <li>Wix does <strong>not</strong> host or publish these pages</li>
+              </ul>
+            </div>
+          </div>
+          <div class="diagram" style="flex:1; min-height:130px;">
+            <svg viewBox="0 0 560 150" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="tree-arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+                  <path d="M0,0 L6,3 L0,6" fill="#9eb4c8"/>
+                </marker>
+              </defs>
+              <rect x="230" y="8" width="100" height="34" rx="9" fill="#116dff"/>
+              <text x="280" y="30" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">Headless</text>
+              <line x1="280" y1="42" x2="280" y2="56" stroke="#9eb4c8" stroke-width="2" marker-end="url(#tree-arr)"/>
+              <line x1="280" y1="56" x2="150" y2="78" stroke="#9eb4c8" stroke-width="2" marker-end="url(#tree-arr)"/>
+              <line x1="280" y1="56" x2="410" y2="78" stroke="#9eb4c8" stroke-width="2" marker-end="url(#tree-arr)"/>
+              <rect x="70" y="78" width="160" height="38" rx="9" fill="#edf4ff" stroke="#9ec5ff" stroke-width="1.5"/>
+              <text x="150" y="102" text-anchor="middle" font-size="12" font-weight="600" fill="#0b1929">Wix-managed</text>
+              <rect x="330" y="78" width="160" height="38" rx="9" fill="#fafbfd" stroke="#d8e0ea" stroke-width="1.5"/>
+              <text x="410" y="102" text-anchor="middle" font-size="12" font-weight="600" fill="#0b1929">Self-managed</text>
+              <line x1="150" y1="116" x2="150" y2="128" stroke="#c5d0db" stroke-width="1.5"/>
+              <line x1="95" y1="128" x2="205" y2="128" stroke="#c5d0db" stroke-width="1.5"/>
+              <text x="105" y="143" text-anchor="middle" font-size="10" fill="#5a7186" font-weight="600">Upload</text>
+              <text x="150" y="143" text-anchor="middle" font-size="10" fill="#5a7186">AI / CLI</text>
+              <text x="197" y="143" text-anchor="middle" font-size="10" fill="#5a7186">Migration</text>
+              <line x1="410" y1="116" x2="410" y2="128" stroke="#c5d0db" stroke-width="1.5"/>
+              <text x="410" y="143" text-anchor="middle" font-size="10" fill="#5a7186">Their host + Wix business</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="4" data-notes="The third question (where do they make changes) is the one this team uses most. Part 5 has the full table.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 1 · Slide 4</span>
+          <span class="slide__index">4 / 4</span>
+        </header>
+        <div class="slide__body">
+          <h2>Classify in 30 seconds</h2>
+          <p class="subtitle">Three questions. Enough to pick the right answer.</p>
+          <ol class="questions" style="max-width:42rem;">
+            <li><strong>Who hosts the pages?</strong> Address ends with <code>wix-site-host.com</code>, or their domain points to Wix → managed. Vercel, Base44, own server → self-managed.</li>
+            <li><strong>How did they build it?</strong> Uploaded files, an AI chat tool, a coding agent or CLI, or moved from the Editor.</li>
+            <li><strong>Where do they make changes?</strong> In the tool that built the site. Business data is always in the Wix dashboard.</li>
+          </ol>
+          <div class="chips" style="margin-top:0.75rem;">
+            <span class="chip">Uploaded files → managed</span>
+            <span class="chip">AI tool / CLI + <code>wix release</code> → managed</span>
+            <span class="chip">Own host → self-managed</span>
+            <span class="chip">Editor → Headless → migration</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Part 2 -->
+      <section class="slide slide--cover" data-index="5" data-notes="Part 1 was WHAT the site is. Part 2 is HOW you move the case. Same loop every ticket.">
+        <div class="cover-accent" aria-hidden="true"></div>
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 2</span>
+          <span class="slide__index">Part 2</span>
+        </header>
+        <h1 style="font-size:clamp(1.9rem,4vw,2.75rem);max-width:14ch;">How to handle a case</h1>
+        <p class="lead">
+          One loop every ticket: <strong>you read and route first</strong>, the agent in Grok Build investigates and drafts, and you approve before anything goes out.
+        </p>
+        <div class="agenda">
+          <span>1 · Structure</span>
+          <span class="is-here">2 · Handle cases</span>
+          <span>3 · Grok Build setup</span>
+          <span>4 · Issue types</span>
+          <span>5 · Common questions</span>
+          <span>6 · Real cases</span>
+        </div>
+      </section>
+
+      <section class="slide" data-index="6" data-notes="If not Headless, re-route or merge. Don't spend an hour in the wrong topic.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 2 · Slide 1</span>
+          <span class="slide__index">1 / 6</span>
+        </header>
+        <div class="slide__body">
+          <h2>The same loop every time</h2>
+          <p class="subtitle">You and the agent. You approve anything the user will see.</p>
+          <div class="flow-wrap">
+            <div class="flow-row" role="img" aria-label="Read, route, ask the agent, understand, act">
+              <span class="flow-node flow-node--you">Read</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node flow-node--you">Headless?<small>or route</small></span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node">Ask the agent</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node">Understand</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node">Act</span>
+            </div>
+            <p class="flow-branch">
+              Not Headless? <strong>Change topic</strong> or <strong>merge</strong> duplicate cases, then stop.
+            </p>
+            <div class="lanes" role="img" aria-label="You read, route, approve and act; the agent investigates and drafts">
+              <div class="lane lane--you">
+                <span class="lane-label">You</span>
+                <span class="lane-steps"><strong>Read</strong> and <strong>route</strong> first, before you open Grok Build.</span>
+                <span class="lane-steps" style="display:block;margin-top:0.35rem;">Then: approve drafts, send, set status, or transfer to PSG.</span>
+              </div>
+              <div class="lane-vline" aria-hidden="true"></div>
+              <div class="lane lane--agent">
+                <span class="lane-label">Agent</span>
+                <span class="lane-steps">Reads the case, checks the site, searches docs, asks Prode, drafts the reply. Nothing is sent until you approve.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="7" data-notes="Understand before Act. If you can't explain the verdict in one sentence, ask the agent why.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 2 · Slide 2</span>
+          <span class="slide__index">2 / 6</span>
+        </header>
+        <div class="slide__body">
+          <h2>Five steps: who does what</h2>
+          <p class="subtitle">One Grok Build chat per case. Keep your requests simple and direct.</p>
+          <table class="steps-table">
+            <thead>
+              <tr>
+                <th>Step</th>
+                <th>You</th>
+                <th>Agent</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Read</td>
+                <td>Read the user's message and latest reply, not only the case title.</td>
+                <td class="cursor-na"><em>You only.</em></td>
+              </tr>
+              <tr>
+                <td>Headless?</td>
+                <td>Matches Part 1? Merge duplicates. Billing, refund, or domain-only question? Route it.</td>
+                <td class="cursor-na"><em>You only.</em></td>
+              </tr>
+              <tr>
+                <td>Ask the agent</td>
+                <td>Paste the case number and what the user wants.</td>
+                <td>Reads the case, checks the site, docs, past cases, Prode.</td>
+              </tr>
+              <tr>
+                <td>Understand</td>
+                <td>Read the verdict. Can you explain it in one sentence? If not, ask "why?".</td>
+                <td>Explains findings, label, and next step.</td>
+              </tr>
+              <tr>
+                <td>Act</td>
+                <td>Approve, then send and set status. Or transfer to PSG.</td>
+                <td>Drafts the reply. <strong>Never sends</strong> until you approve.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="slide" data-index="8" data-notes="Matching the user's level matters most for this team. Many Headless users are not developers: they built a site with ChatGPT and want it to work.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 2 · Slide 3</span>
+          <span class="slide__index">3 / 6</span>
+        </header>
+        <div class="slide__body">
+          <h2>Rules that save time</h2>
+          <div class="rules">
+            <div class="rule rule--accent">
+              <strong>Merge before you start</strong>
+              Same user, same issue, two case numbers? Merge open tickets, then one chat.
+            </div>
+            <div class="rule">
+              <strong>Match the user's level</strong>
+              Plain words. No code unless they asked. Tell them what they will see in their dashboard.
+            </div>
+            <div class="rule">
+              <strong>Plain language in email</strong>
+              No tool names, internal channels, ticket numbers, or internal IDs in user mail.
+            </div>
+            <div class="rule rule--accent">
+              <strong>One chat per case</strong>
+              Same case number → same Grok Build chat. Don't start fresh and lose context.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="9" data-notes="Asking 'why?' is part of the job, not a sign you're stuck. User reply = new message in the SAME chat: 'User replied on CC X, read the case and continue.'">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 2 · Slide 4</span>
+          <span class="slide__index">4 / 6</span>
+        </header>
+        <div class="slide__body">
+          <h2>Read before you approve</h2>
+          <p class="subtitle">Approving without reading is how wrong emails go out.</p>
+          <div class="approve-box">
+            <h3>Before you approve a reply</h3>
+            <ol>
+              <li><strong>Read the agent's full answer.</strong> You can explain it in your own words.</li>
+              <li><strong>Not sure?</strong> Ask the agent "why?" or "is that really possible?" before it drafts.</li>
+              <li><strong>Read the email draft.</strong> Correct, plain, and at the user's level.</li>
+              <li><strong>After sending</strong>, open the email in Dynamics and check it is the final version.</li>
+            </ol>
+          </div>
+          <p class="subtitle" style="margin-bottom:0.5rem;">When the user writes back</p>
+          <div class="reply-flow">
+            <div><b>1. Read</b>The new email in Dynamics, not only the notification.</div>
+            <div><b>2. New info?</b>URLs, screenshots, corrections, a new question.</div>
+            <div><b>3. Tell the agent</b>"User replied on CC …, read the case and continue." Same chat.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="10" data-notes="Prode is for facts, not for escalation. PSG is the only escalation path for this team: no Slack threads, no bugs. Keep the internal note short and complete.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 2 · Slide 5</span>
+          <span class="slide__index">5 / 6</span>
+        </header>
+        <div class="slide__body">
+          <h2>Prode for facts, PSG for hand-off</h2>
+          <p class="subtitle">You don't open Slack threads or file bugs. Prode answers questions; PSG takes what you can't solve.</p>
+          <div class="channel-cards">
+            <div class="channel">
+              <p class="when">Ask · read-only facts</p>
+              <h3>Prode</h3>
+              <ul>
+                <li><strong>When:</strong> you need to confirm how something really works, or what happened on a site</li>
+                <li><strong>One time:</strong> create your own Slack channel, invite <strong>@prode</strong>, give the agent the channel ID</li>
+                <li><strong>In the case chat:</strong> say <strong>"ask Prode"</strong>. The agent posts the question and reads the answer back.</li>
+                <li>Use the answer to reply. Don't paste Prode text to the user as is.</li>
+              </ul>
+            </div>
+            <div class="channel" style="border-color:#c5d9f5;background:linear-gradient(180deg,#fff 0%, var(--blue-tint) 100%);">
+              <p class="when">Hand off · Dynamics</p>
+              <h3>Transfer to PSG</h3>
+              <ul>
+                <li><strong>When:</strong> the agent says <code>platform_bug</code>, or someone needs to debug code, API calls, or login/auth</li>
+                <li><strong>How:</strong> transfer the case to the PSG queue with an internal note</li>
+                <li><strong>Note:</strong> what the user wants (their words) · site ID / URL · what you checked · agent verdict · Prode answer if any</li>
+                <li><strong>Tell the user:</strong> "We've passed this to our specialist team and will update you."</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="11" data-notes="Most cases for this team end with a clear reply. Transfer is for what you can't explain or verify.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 2 · Slide 6</span>
+          <span class="slide__index">6 / 6</span>
+        </header>
+        <div class="slide__body">
+          <h2>"Act" usually means one of these</h2>
+          <p class="subtitle">Pick the lightest action that fits the verdict.</p>
+          <div class="acts">
+            <div class="act act--yes">
+              <b>Reply and resolve</b>
+              <span>How-to or "works as designed": can't edit in the Editor, build vs release, plans, forms.</span>
+            </div>
+            <div class="act act--wait">
+              <b>Ask and wait</b>
+              <span>Site URL, screenshot, what they clicked, how they built the site.</span>
+            </div>
+            <div class="act act--esc">
+              <b>Transfer to PSG</b>
+              <span>Platform bug, or the case needs code, API, or login debugging.</span>
+            </div>
+            <div class="act">
+              <b>Route away</b>
+              <span>Billing or refund, domain/DNS only, or not Headless at all.</span>
+            </div>
+          </div>
+          <p class="banner banner--tip">
+            Most Headless questions for this team end with a <strong>clear, friendly reply</strong>.
+          </p>
+        </div>
+      </section>
+
+      <!-- Part 3 -->
+      <section class="slide slide--cover" data-index="12" data-notes="Same setup as the full team. Skills + MCP connectors enabled before the first case. Willow SSO: browser sign-in when tools fail with 401.">
+        <div class="cover-accent" aria-hidden="true"></div>
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 3</span>
+          <span class="slide__index">Part 3</span>
+        </header>
+        <h1 style="font-size:clamp(1.85rem,4vw,2.65rem);max-width:16ch;">Grok Build setup for Headless</h1>
+        <p class="lead">
+          Skills tell the agent <strong>how</strong> to investigate. MCP connectors give it <strong>access</strong> to cases, sites, logs, and docs.
+        </p>
+        <div class="agenda">
+          <span>1 · Structure</span>
+          <span>2 · Handle cases</span>
+          <span class="is-here">3 · Grok Build setup</span>
+          <span>4 · Issue types</span>
+          <span>5 · Common questions</span>
+          <span>6 · Real cases</span>
+        </div>
+      </section>
+
+      <section class="slide" data-index="13" data-notes="Slides 2 to 4 show what gets installed. Slide 5 is manual; slide 6 is the agent prompt. Full reference: DevRel AI Setup KB article.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 3 · Slide 1</span>
+          <span class="slide__index">1 / 6</span>
+        </header>
+        <div class="slide__body">
+          <h2>One-time setup flow</h2>
+          <p class="subtitle">You do a few things by hand; the agent wires the rest.</p>
+          <div class="you-agent-grid">
+            <div>
+              <h3>You (manual)</h3>
+              <ul>
+                <li>Install Grok Build (formerly Cursor)</li>
+                <li>GitHub access to <code>wix-private/devrel</code></li>
+                <li>DevRel KB personal API key</li>
+                <li>Willow SSO in the browser when asked</li>
+                <li>Restart Grok Build after <code>mcp.json</code> edits</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Agent (after the slide 6 prompt)</h3>
+              <ul>
+                <li>Clone / sync skills</li>
+                <li>Merge <code>~/.cursor/mcp.json</code></li>
+                <li>Dataverse setup script</li>
+                <li>Smoke tests + checklist</li>
+              </ul>
+            </div>
+          </div>
+          <p class="banner banner--tip" style="margin-top:0.65rem;font-size:0.82rem;">
+            Walkthrough: <strong>slide 5</strong> (manual) → <strong>slide 6</strong> (copy prompt). Full reference:
+            <a href="https://devrel-kb.base44.app/article?id=6a953fb206080709975263e9">DevRel AI Setup</a>.
+          </p>
+        </div>
+      </section>
+
+      <section class="slide" data-index="14" data-notes="Investigations start with devrel-investigate. Bug and feature-request skills are installed with the bundle, but PSG files those, not this team.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 3 · Slide 2</span>
+          <span class="slide__index">2 / 6</span>
+        </header>
+        <div class="slide__body">
+          <h2>Skills to install (Headless)</h2>
+          <p class="subtitle">Each skill is a playbook the agent reads before using tools.</p>
+          <div class="skill-grid">
+            <div class="skill-item"><b>devrel-investigate</b><span>Live board + full triage loop (start here)</span></div>
+            <div class="skill-item"><b>devrel-headless-debug</b><span>Site type, login app, migration, CLI / hosting</span></div>
+            <div class="skill-item"><b>devrel-cc-dynamics</b><span>Read the CC case in Dynamics</span></div>
+            <div class="skill-item"><b>devrel-logs</b><span>Past cases and KB</span></div>
+            <div class="skill-item"><b>devrel-fire-console</b><span>Back-office lookups (site, app, deploy)</span></div>
+            <div class="skill-item"><b>devrel-root-cause</b><span>Request ID → logs</span></div>
+            <div class="skill-item"><b>devrel-search-jira</b><span>Check known issues (read only)</span></div>
+            <div class="skill-item"><b>devrel-ccbug</b><span>Installed with the bundle · PSG files bugs</span></div>
+            <div class="skill-item"><b>devrel-prex</b><span>Installed with the bundle · PSG uses it</span></div>
+            <div class="skill-item"><b>devrel-ccfr</b><span>Installed with the bundle · PSG uses it</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="15" data-notes="Connector names match Grok Build settings. production-master is one bundle: Grafana, Trino, docs search, root-cause, grid-manager, identity.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 3 · Slide 3</span>
+          <span class="slide__index">3 / 6</span>
+        </header>
+        <div class="slide__body">
+          <h2>MCP connectors the agent uses</h2>
+          <p class="subtitle">Enable these. The agent picks the right one for each step.</p>
+          <div class="mcp-grid">
+            <div class="mcp-group">
+              <h3>Case &amp; memory</h3>
+              <ul>
+                <li><code>user-dataverse</code>: case, emails, notes, status, send mail</li>
+                <li><code>user-devrel-kb</code>: past cases, articles</li>
+                <li><code>user-slack</code>: your Prode channel, search past threads</li>
+                <li><code>user-jira</code>: search known issues</li>
+              </ul>
+            </div>
+            <div class="mcp-group">
+              <h3>Site &amp; deploy</h3>
+              <ul>
+                <li><code>user-fire-console</code>: site, apps, deploy lookups</li>
+                <li><code>grid-manager</code>: site code, revisions (hosted Headless)</li>
+                <li><code>identity</code>: permissions, 403 errors</li>
+              </ul>
+            </div>
+            <div class="mcp-group">
+              <h3>Logs &amp; errors</h3>
+              <ul>
+                <li><code>grafana-datasource</code>: logs around a request ID</li>
+                <li><code>root-cause</code>: deep trace (slow, last resort)</li>
+                <li><code>trino</code>: case transcripts and history</li>
+              </ul>
+            </div>
+            <div class="mcp-group">
+              <h3>Docs &amp; product</h3>
+              <ul>
+                <li><code>user-wix-mcp-remote</code>: Headless docs, Help Center, CLI docs</li>
+                <li><code>docs-schema</code>: API search</li>
+                <li><code>github</code>: internal code search when needed</li>
+              </ul>
+            </div>
+          </div>
+          <p class="banner banner--warn" style="margin-top:0.5rem;font-size:0.8rem;">
+            Most of these live under the <strong>production / Willow</strong> bundle. One SSO covers many tools.
+          </p>
+        </div>
+      </section>
+
+      <section class="slide" data-index="16" data-notes="Walk through the live board columns so reps know what 'running' vs 'done' means. Read the verdict before any user draft.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 3 · Slide 4</span>
+          <span class="slide__index">4 / 6</span>
+        </header>
+        <div class="slide__body">
+          <h2>What an investigation looks like</h2>
+          <p class="subtitle">With <code>devrel-investigate</code>, the agent updates a <strong>live board</strong> after each step.</p>
+          <table class="steps-table" style="font-size:0.78rem;">
+            <thead>
+              <tr><th>Step</th><th>Tool / skill</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Case in Dynamics</td><td>Dataverse + <code>devrel-cc-dynamics</code></td></tr>
+              <tr><td>Past solves</td><td>DevRel KB case logs</td></tr>
+              <tr><td>Known issues</td><td>Jira search</td></tr>
+              <tr><td>Prior threads</td><td>Slack search</td></tr>
+              <tr><td>Site &amp; app details</td><td>Fire Console (+ headless-debug skill)</td></tr>
+              <tr><td>Official guidance</td><td>Wix Headless docs + Help Center</td></tr>
+              <tr><td>Production facts</td><td>Prode (when you say "ask Prode")</td></tr>
+            </tbody>
+          </table>
+          <p class="banner banner--tip">
+            You should see <strong>Findings</strong>, <strong>Verdict</strong>, and <strong>Recommended next step</strong> before any user draft.
+          </p>
+        </div>
+      </section>
+
+      <section class="slide" data-index="17" data-notes="Do not skip manual steps. The agent cannot request GitHub access or create KB keys for you.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 3 · Slide 5</span>
+          <span class="slide__index">5 / 6</span>
+        </header>
+        <div class="slide__body">
+          <h2>Manual steps (you only)</h2>
+          <p class="subtitle">Complete <strong>before</strong> slide 6. The agent cannot do these for you.</p>
+          <ol class="manual-steps">
+            <li><strong>Install Grok Build</strong> (formerly Cursor).</li>
+            <li><strong>GitHub:</strong> get read access to <a href="https://github.com/wix-private/devrel">wix-private/devrel</a>. The agent can clone it in step 6.</li>
+            <li><strong>DevRel KB API key:</strong> open <a href="https://devrel-kb.base44.app/profilesettings">Profile Settings</a>, create and copy your <code>dkb_…</code> key (personal, keep it private).</li>
+            <li><strong>Same access as today:</strong> Dynamics, Slack (for your Prode channel), @wix.com SSO for internal tools.</li>
+            <li>When the agent edits the MCP config, <strong>restart Grok Build</strong> before smoke tests.</li>
+            <li><strong>Willow SSO:</strong> if tools show 401 or <code>needsAuth</code>, sign in at <a href="https://mcp-s-connect.wewix.net/api/login">mcp-s-connect login</a> and retry.</li>
+            <li><strong>Jira connector disconnected?</strong> Connect toolkit: <a href="https://mcp-s-connect.wewix.net/toolkits/wixchat-tasks-promoted">wixchat-tasks-promoted</a>, then restart.</li>
+            <li><strong>Live Dynamics:</strong> optional prep, <a href="https://devrel-kb.base44.app/article?id=6acf23ecc126776246a513f0">Dataverse MCP setup</a> (the agent runs the install script on slide 6).</li>
+          </ol>
+          <p class="banner banner--warn" style="margin-top:0.55rem;font-size:0.8rem;">
+            <strong>Before real cases:</strong> the slide 6 checklist is green (or facilitator sign-off).
+          </p>
+        </div>
+      </section>
+
+      <section class="slide slide--prompt-wide" data-index="18" data-notes="Paste your KB key when the agent asks. The agent merges mcp.json; never commit secrets.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 3 · Slide 6</span>
+          <span class="slide__index">6 / 6</span>
+        </header>
+        <div class="slide__body">
+          <h2>Agent setup prompt (copy after slide 5)</h2>
+          <p class="subtitle">Paste into a new Grok Build agent chat. Full reference: <a href="https://devrel-kb.base44.app/article?id=6a953fb206080709975263e9" style="color:var(--blue);">DevRel AI Setup</a>.</p>
+          <div class="prompt-box prompt-box--medium">Set up DevRel AI on this machine for Headless Customer Care investigations. Setup only, do not investigate a case.
+
+I completed manual onboarding: GitHub access to wix-private/devrel, DevRel KB API key (I will paste dkb_… when you need it for mcp.json), Grok Build installed.
+
+1) Clone or update ~/devrel from wix-private/devrel (latest master).
+2) cd ~/devrel && ./skills/scripts/sync-local-skills.sh --symlink \
+   devrel-investigate devrel-headless-debug devrel-cc-dynamics devrel-logs \
+   devrel-fire-console devrel-root-cause devrel-search-jira devrel-ccbug devrel-prex devrel-ccfr
+3) Run ./skills/scripts/setup-dataverse-mcp-devrel-agents.sh and ./skills/scripts/verify-local-skills.sh
+4) Merge into ~/.cursor/mcp.json, do not wipe existing servers:
+   · devrel-kb: https://devrel-kb.base44.app/functions/mcp + Authorization Bearer (ask me for key)
+   · production-master: MCP-S Willow (Fire Console, Trino, Grafana, root-cause, grid-manager, …)
+   · slack, jira, fire-console, grafana-datasource: MCP-S URLs on mcp-s.wewix.net
+   · wix-mcp-remote: https://mcp.wix.com/mcp
+   · identity: https://mcp-s.wewix.net/mcp?mcp=identity
+   · dataverse: local stdio from setup script (~/dataverse-mcp-local/…/bin.js)
+5) Tell me to restart Grok Build after mcp.json changes.
+6) After restart: Willow SSO retry on any 401; dataverse authenticate → get_current_user environment Prod.
+7) Smoke-test: devrel-kb search_articles + search_case_logs; fire-console list_services; wix-mcp-remote SearchWixHeadlessDocumentation; jira list-projects; slack list_channels.
+8) Deliverable: markdown table with MCP or skill | enabled | authenticated | test call | fix if failed.
+   End with "Ready for devrel-investigate on CC {case_number}" only when required Headless rows pass.
+
+Do not commit my API key to git.</div>
+        </div>
+      </section>
+
+      <!-- Part 4 -->
+      <section class="slide slide--cover" data-index="19" data-notes="Part 1 = what the site is. Part 4 = the label after investigation. For this team, the label answers one question: can I answer it, or does it go to PSG?">
+        <div class="cover-accent" aria-hidden="true"></div>
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 4</span>
+          <span class="slide__index">Part 4</span>
+        </header>
+        <h1 style="font-size:clamp(1.85rem,3.8vw,2.55rem);max-width:15ch;">Issue types</h1>
+        <p class="lead">
+          After the agent investigates, every case gets <strong>one label</strong>. For you it answers one question: <strong>can I answer this, or does it go to PSG?</strong>
+        </p>
+        <div class="agenda">
+          <span>1 · Structure</span>
+          <span>2 · Handle cases</span>
+          <span>3 · Grok Build setup</span>
+          <span class="is-here">4 · Issue types</span>
+          <span>5 · Common questions</span>
+          <span>6 · Real cases</span>
+        </div>
+      </section>
+
+      <section class="slide" data-index="20" data-notes="Five labels, one primary per case. Only platform_bug goes to PSG by default. The other trigger is when someone needs to debug code, API calls, or login.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 4 · Slide 1</span>
+          <span class="slide__index">1 / 4</span>
+        </header>
+        <div class="slide__body">
+          <h2>Five labels, two outcomes</h2>
+          <p class="subtitle">The agent picks <strong>one</strong> label. These names match what you'll see in its answer.</p>
+          <div class="class-grid">
+            <div class="class-item">
+              <b>expected_behavior</b>
+              <span class="class-action">→ You answer</span>
+              <span class="eg">Works as designed; the user expected something else (no Editor on Headless).</span>
+            </div>
+            <div class="class-item">
+              <b>partner_misconfig</b>
+              <span class="class-action">→ You answer</span>
+              <span class="eg">Something on the user's side is set up wrong. Explain, give steps or an AI prompt.</span>
+            </div>
+            <div class="class-item class-item--wait">
+              <b>incomplete_repro</b>
+              <span class="class-action">→ Ask &amp; wait</span>
+              <span class="eg">Not enough info yet. Ask for URL, screenshot, steps.</span>
+            </div>
+            <div class="class-item class-item--esc">
+              <b>platform_bug</b>
+              <span class="class-action">→ Transfer to PSG</span>
+              <span class="eg">Wix seems broken. Transfer with your note. Don't promise a fix.</span>
+            </div>
+            <div class="class-item" style="grid-column:1/-1;">
+              <b>missing_capability</b>
+              <span class="class-action">→ You answer honestly</span>
+              <span class="eg">Not possible today. Say so clearly, offer a workaround, no dates or promises.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="21" data-notes="Key distinction: if the fix is a change in the user's own code, you can still answer by explaining it and giving them an AI prompt. PSG is for when WE need to debug code, APIs, or login.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 4 · Slide 2</span>
+          <span class="slide__index">2 / 4</span>
+        </header>
+        <div class="slide__body">
+          <h2>You answer, or PSG?</h2>
+          <p class="subtitle">Most Headless questions are yours. Hand off only what needs deeper debugging.</p>
+          <div class="you-agent-grid">
+            <div>
+              <h3>You answer</h3>
+              <ul>
+                <li>"Why can't I edit in the Editor?"</li>
+                <li>"I bought Premium, why still no Editor?"</li>
+                <li>How to update an uploaded site</li>
+                <li>Build vs preview vs release</li>
+                <li>Plan and domain basics</li>
+                <li>Form not reaching Wix (explain + AI prompt)</li>
+                <li>What's not possible today</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Transfer to PSG</h3>
+              <ul>
+                <li>The agent labels it <code>platform_bug</code> (for example: site down, migration stuck, release errors)</li>
+                <li>Someone needs to debug <strong>code</strong>, <strong>API calls</strong>, or <strong>login / auth</strong></li>
+              </ul>
+              <p style="margin-top:0.6rem;font-size:0.8rem;color:var(--ink-muted);line-height:1.4;">
+                A change in the user's <strong>own</strong> code is not a reason to transfer by itself. Explain it and give them an AI prompt.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="22" data-notes="Teach a short numbered ask list. When they reply, continue in the same chat.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 4 · Slide 3</span>
+          <span class="slide__index">3 / 4</span>
+        </header>
+        <div class="slide__body">
+          <h2>Ask and wait</h2>
+          <p class="subtitle">You're not stuck. You're <strong>waiting on facts</strong>. Ask in a short numbered list.</p>
+          <ul class="setup-list">
+            <li><strong>Site URL</strong>: the address visitors open.</li>
+            <li><strong>What they want</strong>, in their own words.</li>
+            <li><strong>Screenshot</strong> or a short screen recording.</li>
+            <li><strong>How they built the site</strong>: ChatGPT, Claude, uploaded files, Base44, a developer.</li>
+            <li><strong>When it happened</strong>, and what they changed just before.</li>
+          </ul>
+          <p class="banner banner--tip" style="margin-top:0.55rem;">
+            The agent drafts the questions; you approve. When they reply: same chat, <strong>"User replied, continue."</strong>
+          </p>
+        </div>
+      </section>
+
+      <section class="slide" data-index="23" data-notes="Example from Part 6, case 2: private previews are not possible today. We said so, explained what does work, and offered options.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 4 · Slide 4</span>
+          <span class="slide__index">4 / 4</span>
+        </header>
+        <div class="slide__body">
+          <h2>"Not possible today"</h2>
+          <p class="subtitle">A clear no, with a way forward, is a good answer.</p>
+          <div class="acts" style="margin-top:0.35rem;">
+            <div class="act act--yes">
+              <b>Say it clearly</b>
+              <span>"There's no supported way to do this today."</span>
+            </div>
+            <div class="act act--yes">
+              <b>Explain what does work</b>
+              <span>What the product does now, in plain words.</span>
+            </div>
+            <div class="act act--wait">
+              <b>Offer a workaround</b>
+              <span>A safe option they can use today.</span>
+            </div>
+            <div class="act">
+              <b>No dates, no promises</b>
+              <span>"Our product team is aware" only if it's true.</span>
+            </div>
+          </div>
+          <p class="banner banner--tip" style="margin-top:0.5rem;font-size:0.82rem;">
+            <strong>Example:</strong> "Can I make my preview link private?" No, today anyone with the link can open it. Test locally first, and only share preview links with people you trust.
+          </p>
+        </div>
+      </section>
+
+      <!-- Part 5 -->
+      <section class="slide slide--cover" data-index="24" data-notes="Built from recent Headless cases in Dynamics plus the Headless docs and Help Center. These are the questions this team will see most.">
+        <div class="cover-accent" aria-hidden="true"></div>
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 5</span>
+          <span class="slide__index">Part 5</span>
+        </header>
+        <h1 style="font-size:clamp(1.85rem,3.8vw,2.55rem);max-width:16ch;">Common questions</h1>
+        <p class="lead">
+          What Headless users ask most, from recent Dynamics cases and the Headless docs. Short answers you can explain in your own words.
+        </p>
+        <div class="agenda">
+          <span>1 · Structure</span>
+          <span>2 · Handle cases</span>
+          <span>3 · Grok Build setup</span>
+          <span>4 · Issue types</span>
+          <span class="is-here">5 · Common questions</span>
+          <span>6 · Real cases</span>
+        </div>
+      </section>
+
+      <section class="slide" data-index="25" data-notes="This table answers most 'how do I change my site' questions. Edit Frontend is in the site dashboard on the Setup tab.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 5 · Slide 1</span>
+          <span class="slide__index">1 / 8</span>
+        </header>
+        <div class="slide__body">
+          <h2>Where does the user make changes?</h2>
+          <p class="subtitle">Depends on how the site was built. Business data is always in the dashboard.</p>
+          <table class="steps-table" style="font-size:0.8rem;">
+            <thead>
+              <tr><th>Site built with</th><th>Where they change the pages</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Uploaded files, AI chat tool, Claude Design, Figma</td>
+                <td>Dashboard → <strong>Edit Frontend</strong>: open in an AI tool, upload new files, or Wix AI (where available)</td>
+              </tr>
+              <tr>
+                <td>Coding agent or Wix CLI</td>
+                <td>In their project folder, then publish with <code>wix release</code></td>
+              </tr>
+              <tr>
+                <td>Self-managed (Vercel, Base44, Lovable)</td>
+                <td>Where the site is hosted. Wix only holds the business data.</td>
+              </tr>
+              <tr>
+                <td>Moved from the Editor</td>
+                <td>In the AI tool they used to build the new site. The old Editor design is no longer live.</td>
+              </tr>
+              <tr>
+                <td><em>Any type</em>: products, prices, bookings, blog posts, forms</td>
+                <td>The <strong>Wix dashboard</strong>, same as any Wix site</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="slide" data-index="26" data-notes="The number one Headless question. Wix AI is new: not on all sites yet, not for CLI/Astro or self-managed sites, and it uses AI credits.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 5 · Slide 2</span>
+          <span class="slide__index">2 / 8</span>
+        </header>
+        <div class="slide__body">
+          <h2>Editing and Premium</h2>
+          <div class="faq-grid">
+            <div class="faq">
+              <h3>"Why can't I edit my site in the Wix Editor?"</h3>
+              Headless sites don't use the Editor for visitor pages. They change pages in the tool that built the site. Products, prices, bookings, and blog posts are still edited in the dashboard.
+            </div>
+            <div class="faq">
+              <h3>"I bought Premium. Why can't I edit now?"</h3>
+              Premium connects a custom domain, removes Wix branding, adds storage and payments. It does not add an Editor to a Headless site.
+            </div>
+            <div class="faq">
+              <h3>"Can I edit with Wix AI?"</h3>
+              On some uploaded and AI-built sites: Dashboard → Setup → <strong>Edit Frontend</strong> → Edit In → <strong>Wix AI</strong>. Not on all sites yet, and not for CLI or self-managed sites. Uses AI credits.
+            </div>
+            <div class="faq">
+              <h3>"Can I undo a change?"</h3>
+              Publish an earlier version from <strong>Version History</strong>. This changes the design and code only. Products, bookings, and settings stay as they are.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="27" data-notes="Uploaded site = static ZIP. 'Update Site' only stays until the site is worked on in a coding tool or the CLI; after that they publish with wix release.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 5 · Slide 3</span>
+          <span class="slide__index">3 / 8</span>
+        </header>
+        <div class="slide__body">
+          <h2>Updating an uploaded site</h2>
+          <div class="faq-grid">
+            <div class="faq">
+              <h3>"How do I change text or images?"</h3>
+              Edit the files where they built the site (for example, ask ChatGPT for the updated files), then upload again. Or use Wix AI if their site has it.
+            </div>
+            <div class="faq">
+              <h3>"How do I upload the new version?"</h3>
+              Dashboard → <strong>Edit Frontend</strong> → <strong>Update Site</strong> card → drag the files. Always upload the <strong>complete</strong> site folder or ZIP, not only the changed file.
+            </div>
+            <div class="faq">
+              <h3>"The Update Site option is gone"</h3>
+              It disappears once the site is worked on in a coding tool or the Wix CLI. From then on they publish from their project with <code>wix release</code>.
+            </div>
+            <div class="faq">
+              <h3>"How do I take my site offline?"</h3>
+              <strong>Site Settings</strong> → Unpublish. Publish brings it back.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="28" data-notes="Case 2 in Part 6 is exactly this question. Key line: only release changes what visitors see. Preview links are public to anyone who has the link, use live data, and don't expire.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 5 · Slide 4</span>
+          <span class="slide__index">4 / 8</span>
+        </header>
+        <div class="slide__body">
+          <h2>Build, preview, release</h2>
+          <p class="subtitle">For sites published with a coding agent or the Wix CLI. <strong>Only release changes the live site.</strong></p>
+          <div class="flow-wrap">
+            <div class="flow-row" role="img" aria-label="Change the code, build, preview, release">
+              <span class="flow-node flow-node--you">Change<small>their code</small></span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node">Build<small>package on their computer</small></span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node">Preview<small>test link, live site unchanged</small></span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node flow-node--route">Release<small>live for visitors</small></span>
+            </div>
+          </div>
+          <div class="faq-grid" style="margin-top:0.6rem;">
+            <div class="faq">
+              <h3>Preview links</h3>
+              Anyone with the link can open it. It uses the site's real data. It doesn't expire, and users can't delete it themselves.
+            </div>
+            <div class="faq">
+              <h3>Uploaded sites</h3>
+              Uploading files publishes in one step. Publish and Unpublish are in Site Settings.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="29" data-notes="Plan questions are common after moving to Headless or rebuilding a site with AI. Refunds and cancellations go to Billing.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 5 · Slide 5</span>
+          <span class="slide__index">5 / 8</span>
+        </header>
+        <div class="slide__body">
+          <h2>Plans and domains</h2>
+          <div class="faq-grid">
+            <div class="faq">
+              <h3>"Do I need Premium for my own domain?"</h3>
+              Yes, one plan per site. Upgrading doesn't change the address by itself: they still need to connect the domain.
+            </div>
+            <div class="faq">
+              <h3>"My plan is on my old site"</h3>
+              The plan can be moved to the Headless site, then the domain connected to it. When moving an Editor site to Headless, the domain moves when they switch.
+            </div>
+            <div class="faq">
+              <h3>"My domain shows the old site, or a 404"</h3>
+              Check the domain is connected to the Headless site, not the old one. Is the free <code>wix-site-host.com</code> address broken too? Ask the agent; PSG if it's a bug.
+            </div>
+            <div class="faq">
+              <h3>"I want a refund" / "Cancel my plan"</h3>
+              Route to Billing.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="30" data-notes="Case 3 in Part 6 is the 'form emails me but nothing in Wix' question. Very common on sites built with ChatGPT.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 5 · Slide 6</span>
+          <span class="slide__index">6 / 8</span>
+        </header>
+        <div class="slide__body">
+          <h2>Forms and business tools</h2>
+          <div class="faq-grid">
+            <div class="faq">
+              <h3>"Do Wix Forms work on Headless?"</h3>
+              Yes, when the site's form sends submissions to Wix Forms. Then they get Submissions, email alerts, Inbox, and Automations.
+            </div>
+            <div class="faq">
+              <h3>"My form emails me, but nothing shows in Wix"</h3>
+              Common on AI-built sites: the form sends to an outside email service, so Wix never receives it. Fix: create the form in the dashboard and connect the site's form to it (give them an AI prompt).
+            </div>
+            <div class="faq">
+              <h3>"I'm not getting form notification emails"</h3>
+              Check spam, allow Wix sender addresses, and check the recipients in <strong>Automations</strong>. See "Wix Forms: Troubleshooting" in the Help Center.
+            </div>
+            <div class="faq">
+              <h3>Checkout, booking, member login</h3>
+              Wix hosts ready-made pages for these. The user's site sends visitors there and back.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="31" data-notes="Moving a site needs: custom domain, owner or co-owner, and the new Stores catalog if they use Stores. Widgets, page code, and forms don't carry over automatically.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 5 · Slide 7</span>
+          <span class="slide__index">7 / 8</span>
+        </header>
+        <div class="slide__body">
+          <h2>Moving to Headless, and AI-built sites</h2>
+          <div class="faq-grid">
+            <div class="faq">
+              <h3>"What happens when I move my Wix site to Headless?"</h3>
+              They build a new design with an AI tool and preview it next to the live site, then switch. Domain, SEO, analytics, and business data stay. They can switch back.
+            </div>
+            <div class="faq">
+              <h3>"My widgets, forms, or page code are gone"</h3>
+              They don't carry over automatically. They rebuild them in the new site. Docs: "Post-Migration Checklist".
+            </div>
+            <div class="faq">
+              <h3>"I built my site in Base44 / Lovable / Vercel"</h3>
+              It can stay there and connect to Wix: Headless Settings → <strong>Site link</strong>, then connect the site's code (Wix plugin in their AI tool).
+            </div>
+            <div class="faq faq--psg">
+              <h3>"Migration is stuck" / release errors / "ChatGPT can't open my site"</h3>
+              Ask the agent. If it labels it <code>platform_bug</code>, transfer to PSG.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="32" data-notes="Use this when the fix is a change in the user's own site code and they work with an AI tool. The agent drafts the prompt; you check it covers everything they asked for.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 5 · Slide 8</span>
+          <span class="slide__index">8 / 8</span>
+        </header>
+        <div class="slide__body">
+          <h2>Give the user an AI prompt</h2>
+          <p class="subtitle">When the fix is in their own site code and they built it with an AI tool.</p>
+          <div class="you-agent-grid">
+            <div>
+              <h3>A good prompt has</h3>
+              <ul>
+                <li>The goal in one line</li>
+                <li>What to change, and what to keep (the design stays)</li>
+                <li>Site details the AI needs (no passwords or secrets)</li>
+                <li>Every field or file the user mentioned</li>
+                <li>How to test that it worked, and how to undo it</li>
+              </ul>
+            </div>
+            <div>
+              <h3>How to send it</h3>
+              <ul>
+                <li>One complete block at the end of the email</li>
+                <li>Tell them: "Copy this into ChatGPT, Claude, Cursor, or any AI that can edit your site code"</li>
+                <li>The agent writes it; you check nothing is missing</li>
+                <li>Dashboard steps stay in plain words, outside the prompt</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Part 6 -->
+      <section class="slide slide--cover" data-index="33" data-notes="Three real cases, all solved by explaining. No Slack threads, no bugs, no PSG transfer.">
+        <div class="cover-accent" aria-hidden="true"></div>
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Part 6</span>
+          <span class="slide__index">Part 6</span>
+        </header>
+        <h1 style="font-size:clamp(1.85rem,3.8vw,2.55rem);max-width:15ch;">Real cases</h1>
+        <p class="lead">
+          Three cases solved with a clear reply. How the rep worked with the agent, step by step.
+        </p>
+        <div class="next-grid">
+          <div><b>Case 1 · CC 3000392718</b>Uploaded site: "I can't add images"</div>
+          <div><b>Case 2 · CC 3000491949</b>Build, preview, release</div>
+          <div><b>Case 3 · CC 3000416700</b>Form → Wix Forms, with an AI prompt</div>
+        </div>
+      </section>
+
+      <!-- Case 1 -->
+      <section class="slide" data-index="34" data-notes="Read Dynamics emails yourself: titles lie. Three tickets were merged before this story; focus on the main case.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Case 1 · Background</span>
+          <span class="slide__index">1 / 6</span>
+        </header>
+        <div class="slide__body">
+          <h2>The ticket in one glance</h2>
+          <p class="case-summary-one"><strong>Lauren</strong> wanted Editor-style edits on a <strong>Premium Headless</strong> site. The case title says "Wix Stores – Headless"; the real issue is <strong>how her uploaded site works</strong>.</p>
+          <dl class="case-bg">
+            <dt>Case</dt>
+            <dd><strong>CC 3000392718</strong> · Headless topic</dd>
+            <dt>Site type (confirmed later)</dt>
+            <dd>Built with ChatGPT, <strong>uploaded as files</strong> (Wix-managed Headless). No Editor for visitor pages.</dd>
+            <dt>Verdict</dt>
+            <dd><code>expected_behavior</code> · no escalation</dd>
+          </dl>
+          <p class="case-quote">"I can't add images on Directing / Plays / Contact. I thought Premium would let me edit like a normal Wix website."</p>
+        </div>
+      </section>
+
+      <section class="slide" data-index="35" data-notes="Merge duplicates before investigating. You can merge in Dynamics, then use one chat.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Case 1 · Flow 1</span>
+          <span class="slide__index">2 / 6</span>
+        </header>
+        <div class="slide__body">
+          <article class="case-phase">
+            <p class="case-phase__headline">Merge three open tickets into one</p>
+            <div class="case-lanes">
+              <div class="case-lane case-lane--you">
+                <label>You</label>
+                One Grok Build chat on the main case <strong>3000392718</strong>; approved the merge and the first reply plan.
+              </div>
+              <div class="case-lane">
+                <label>Agent</label>
+                Found two more open cases from the same user · merged them · drafted a "need more detail" email.
+              </div>
+              <div class="case-lane">
+                <label>Dynamics</label>
+                One active case; merge notes on the timeline.
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="slide" data-index="36" data-notes="Label here is incomplete_repro. Focus on what we asked.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Case 1 · Flow 2</span>
+          <span class="slide__index">3 / 6</span>
+        </header>
+        <div class="slide__body">
+          <article class="case-phase">
+            <p class="case-phase__headline">First email: ask before we guess</p>
+            <div class="case-lanes">
+              <div class="case-lane case-lane--you">
+                <label>You</label>
+                Read the draft and approved sending; set the case to waiting.
+              </div>
+              <div class="case-lane">
+                <label>Agent</label>
+                Created the email on the case and sent it after your approval.
+              </div>
+              <div class="case-lane">
+                <label>Dynamics</label>
+                Email <strong>Sent</strong> · <strong>Waiting for user</strong>.
+              </div>
+            </div>
+            <p class="case-phase__foot"><strong>Message:</strong> combined her tickets into this case · asked for the site URL · where images fail · <strong>Editor vs Headless</strong> → <code>incomplete_repro</code>.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="slide" data-index="37" data-notes="The investigation backed expected_behavior; it wasn't a guess from the title.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Case 1 · Flow 3</span>
+          <span class="slide__index">4 / 6</span>
+        </header>
+        <div class="slide__body">
+          <article class="case-phase">
+            <p class="case-phase__headline">The user answered, the agent investigated</p>
+            <div class="case-lanes">
+              <div class="case-lane case-lane--you">
+                <label>You</label>
+                Continued the <strong>same</strong> chat; read her reply in Dynamics yourself.
+              </div>
+              <div class="case-lane">
+                <label>Agent</label>
+                Re-read the thread · checked hosting · opened the live pages · read the Headless upload docs.
+              </div>
+              <div class="case-lane">
+                <label>Dynamics</label>
+                No new email yet; the draft stayed in the chat.
+              </div>
+            </div>
+            <p class="case-phase__foot"><strong>Finding:</strong> uploaded Headless site · <code>expected_behavior</code> (Premium doesn't add an Editor) · draft explained editing the files and <strong>uploading again</strong>.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="slide" data-index="38" data-notes="The rep caught a wrong product path in the draft. That's the key teaching moment: read the draft against what you know.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Case 1 · Flow 4</span>
+          <span class="slide__index">5 / 6</span>
+        </header>
+        <div class="slide__body">
+          <article class="case-phase">
+            <p class="case-phase__headline">Correct the draft, then send</p>
+            <div class="case-lanes">
+              <div class="case-lane case-lane--you">
+                <label>You</label>
+                Corrected the product story: images on an uploaded site are changed in the site files, not through the dashboard Media Manager. Adjusted tone and sign-off. Approved sending.
+              </div>
+              <div class="case-lane">
+                <label>Agent</label>
+                Checked the Headless media docs. Rewrote a plain-language email: ChatGPT + uploaded files, no Editor, edit files and upload again, with doc links.
+              </div>
+              <div class="case-lane">
+                <label>Dynamics</label>
+                Email <strong>Sent</strong> · <strong>Waiting</strong>.
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="slide" data-index="39" data-notes="Transcript for facilitators only.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Case 1 · Outcome</span>
+          <span class="slide__index">6 / 6</span>
+        </header>
+        <div class="slide__body">
+          <h2>How this case closed</h2>
+          <p class="case-summary-one">Real investigation and two approved emails. <strong>No escalation.</strong></p>
+          <div class="case-outcome-grid">
+            <div class="case-lane">
+              <label>Verdict</label>
+              <code>expected_behavior</code>: Premium doesn't add an Editor to an uploaded Headless site.
+            </div>
+            <div class="case-lane">
+              <label>Not used</label>
+              Slack threads · bugs · PSG
+            </div>
+            <div class="case-lane case-lane--you">
+              <label>You</label>
+              Merge decision · every send approval · product correction · Dynamics status.
+            </div>
+            <div class="case-lane">
+              <label>Agent</label>
+              Merge and send in Dynamics · site checks · drafts · doc research when asked.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Case 2 -->
+      <section class="slide" data-index="40" data-notes="Andrea is technical, but the answer is plain education about preview vs release. A good example of 'not possible today' answered honestly.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Case 2 · Background</span>
+          <span class="slide__index">1 / 5</span>
+        </header>
+        <div class="slide__body">
+          <h2>The ticket in one glance</h2>
+          <p class="case-summary-one"><strong>Andrea</strong> is moving an uploaded Headless site to a project built with the Wix CLI. It works on their computer, but they won't run <code>wix preview</code> until they know who can see it.</p>
+          <dl class="case-bg">
+            <dt>Case</dt>
+            <dd><strong>CC 3000491949</strong> · Headless · came in through the developer chatbot</dd>
+            <dt>Site type</dt>
+            <dd>Wix-managed Headless · CLI project · free plan</dd>
+            <dt>Verdict</dt>
+            <dd><code>expected_behavior</code> + <code>missing_capability</code> (no private previews today)</dd>
+          </dl>
+          <p class="case-quote">"Is there a supported way to restrict preview access to authorized collaborators? Does wix preview keep the existing published website?"</p>
+        </div>
+      </section>
+
+      <section class="slide" data-index="41" data-notes="Always check which site the case is about. Here the site ID the user typed was different from the site on the case.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Case 2 · Flow 1</span>
+          <span class="slide__index">2 / 5</span>
+        </header>
+        <div class="slide__body">
+          <article class="case-phase">
+            <p class="case-phase__headline">Read the case and check the facts</p>
+            <div class="case-lanes">
+              <div class="case-lane case-lane--you">
+                <label>You</label>
+                Started one chat with the case number.
+              </div>
+              <div class="case-lane">
+                <label>Agent</label>
+                Read the chatbot conversation and the six questions · noticed the site ID the user typed was different from the site on the case · read the CLI docs for preview and release.
+              </div>
+              <div class="case-lane">
+                <label>Dynamics</label>
+                New · no reply yet.
+              </div>
+            </div>
+            <p class="case-phase__foot"><strong>Tip:</strong> check which site the case is really about before you answer.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="slide" data-index="42" data-notes="Prode confirmed the details the docs didn't spell out: link access, expiry, live data. Prode text is for you; the reply is written in plain words.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Case 2 · Flow 2</span>
+          <span class="slide__index">3 / 5</span>
+        </header>
+        <div class="slide__body">
+          <article class="case-phase">
+            <p class="case-phase__headline">Ask Prode to confirm what the docs don't say</p>
+            <div class="case-lanes">
+              <div class="case-lane case-lane--you">
+                <label>You</label>
+                "Ask Prode."
+              </div>
+              <div class="case-lane">
+                <label>Agent</label>
+                Posted the questions in your Prode channel and read the answer back.
+              </div>
+              <div class="case-lane">
+                <label>Prode</label>
+                No private previews · link is public but hard to guess · no self-service delete or expiry · preview doesn't change the live site · uses live data.
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="slide" data-index="43" data-notes="Simple instructions to the agent: draft from all the info, then 'reply and set to waiting'.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Case 2 · Flow 3</span>
+          <span class="slide__index">4 / 5</span>
+        </header>
+        <div class="slide__body">
+          <article class="case-phase">
+            <p class="case-phase__headline">Draft, read, send</p>
+            <div class="case-lanes">
+              <div class="case-lane case-lane--you">
+                <label>You</label>
+                "Draft a reply based on all the info." Read it, then: "Reply and set to waiting."
+              </div>
+              <div class="case-lane">
+                <label>Agent</label>
+                Drafted a plain reply with doc links · sent it on the case · set the status.
+              </div>
+              <div class="case-lane">
+                <label>Dynamics</label>
+                Email <strong>Sent</strong> · <strong>Waiting for user</strong>.
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="slide" data-index="44" data-notes="Ties back to Part 5 'Build, preview, release' and Part 4 'Not possible today'.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Case 2 · Outcome</span>
+          <span class="slide__index">5 / 5</span>
+        </header>
+        <div class="slide__body">
+          <h2>What the reply said</h2>
+          <p class="case-summary-one">One clear email. <strong>No escalation</strong>, no Slack threads, no PSG.</p>
+          <div class="case-outcome-grid">
+            <div class="case-lane">
+              <label>Private previews</label>
+              Not possible today. Our product teams are aware; no date.
+            </div>
+            <div class="case-lane">
+              <label>Preview vs live</label>
+              Preview doesn't publish. Only <code>wix release</code> changes the live site.
+            </div>
+            <div class="case-lane">
+              <label>Be careful</label>
+              Anyone with the link can open a preview, and it uses live data.
+            </div>
+            <div class="case-lane case-lane--you">
+              <label>Options today</label>
+              Keep testing on their computer · share preview links only with trusted people · use a separate test project.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Case 3 -->
+      <section class="slide" data-index="45" data-notes="The original rep note was correct (automations don't run on a non-Wix form). The user then explained what she actually wanted.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Case 3 · Background</span>
+          <span class="slide__index">1 / 6</span>
+        </header>
+        <div class="slide__body">
+          <h2>The ticket in one glance</h2>
+          <p class="case-summary-one">A rep's note: the user wants an automation for her quote form, but the form was built with ChatGPT, not Wix Forms. When we followed up, she replied:</p>
+          <p class="case-quote" style="margin-top:0;margin-bottom:0.6rem;">"I am unable to get messages through my Wix account. All form inquiries are going to my email address."</p>
+          <dl class="case-bg">
+            <dt>Case</dt>
+            <dd><strong>CC 3000416700</strong> · Headless</dd>
+            <dt>Site type</dt>
+            <dd>Wix-managed Headless, built with ChatGPT</dd>
+            <dt>Verdict</dt>
+            <dd><code>partner_misconfig</code>: her form isn't connected to Wix Forms. Answered with steps and an AI prompt.</dd>
+          </dl>
+        </div>
+      </section>
+
+      <section class="slide" data-index="46" data-notes="Start by telling the agent what the user wants and what you already know. Include 'if that's even possible': let the agent say no.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Case 3 · Flow 1</span>
+          <span class="slide__index">2 / 6</span>
+        </header>
+        <div class="slide__body">
+          <h2>First question to the agent</h2>
+          <div class="you-said">
+            <b>You</b>
+            "The user has a form on her Headless site. Inquiries go to her email. She wants them to go through her Wix account. The form is not Wix Forms, so explain how to get inquiries into Wix's own notifications and messages, if that's even possible."
+          </div>
+          <div class="agent-did">
+            <strong>Agent:</strong> Possible, but only if submissions go through Wix Forms. Wix Forms is already installed on her site. Automations don't run for forms that only send email.
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="47" data-notes="This is the most important skill: keep asking until you can explain it yourself. The second question made the agent check the live site, which found the real cause.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Case 3 · Flow 2</span>
+          <span class="slide__index">3 / 6</span>
+        </header>
+        <div class="slide__body">
+          <h2>Ask until it makes sense</h2>
+          <div class="you-said">
+            <b>You</b>
+            "So Headless does work with forms?"
+          </div>
+          <div class="agent-did">
+            <strong>Agent:</strong> Yes, through Wix Forms. Old Editor form widgets don't show on a custom site, and a form built only in code that emails you isn't Wix Forms.
+          </div>
+          <div class="you-said">
+            <b>You</b>
+            "Her site seems all set for it. Why does she get the inquiries by email then?"
+          </div>
+          <div class="agent-did">
+            <strong>Agent:</strong> Checked the live site. The quote form sends to an outside email service that forwards to her Gmail. Wix never receives the submissions, so nothing appears in the dashboard.
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="48" data-notes="Each request shaped the reply: level, AI prompt, length, and complete coverage of what her form actually has (many fields plus a file upload).">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Case 3 · Flow 3</span>
+          <span class="slide__index">4 / 6</span>
+        </header>
+        <div class="slide__body">
+          <h2>Shape the reply</h2>
+          <table class="steps-table" style="font-size:0.78rem;">
+            <thead>
+              <tr><th>You asked</th><th>Agent did</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>"Draft a message at the user's level. She's new to the Headless idea."</td><td>Plain-language draft: what Headless is for her site, and why the form doesn't reach Wix.</td></tr>
+              <tr><td>"Add a full prompt for her AI agent, with the technical details."</td><td>Added a copy-paste prompt for her AI tool.</td></tr>
+              <tr><td>"Make the prompt shorter and precise."</td><td>Cut it down to the task.</td></tr>
+              <tr><td>"Is that enough? She has many fields and a file field."</td><td>Text fields yes; the file upload needs its own steps.</td></tr>
+              <tr><td>"The prompt needs to handle the file field too."</td><td>Added the logo upload and every field by name.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="slide" data-index="49" data-notes="Answer the worries the user will have next: will I see it in Wix, and can I go back. Then send.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Case 3 · Flow 4</span>
+          <span class="slide__index">5 / 6</span>
+        </header>
+        <div class="slide__body">
+          <h2>Answer her next questions, then send</h2>
+          <table class="steps-table" style="font-size:0.78rem;">
+            <thead>
+              <tr><th>You asked</th><th>Agent did</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>"Will they get notifications in Wix's own screens too?"</td><td>Yes, once it goes through Wix Forms: Submissions, email alerts, Inbox (check with a test), Wix app, Automations.</td></tr>
+              <tr><td>"Add wording that says it, that's what she wants."</td><td>Opened the email with her goal, in her words.</td></tr>
+              <tr><td>"Will it be reversible?"</td><td>Yes: the code can switch back, nothing is deleted, only new submissions take the new path.</td></tr>
+              <tr><td>"Add this bit as well."</td><td>Added a short "Is this reversible?" section.</td></tr>
+              <tr><td>"Reply it, set to waiting."</td><td>Sent on the case · <strong>Waiting for user</strong>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="slide" data-index="50" data-notes="Show the shape of the email, not every word. The prompt shown here is shortened; the real one listed every phase, field, and the file upload.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Case 3 · The reply</span>
+          <span class="slide__index">6 / 6</span>
+        </header>
+        <div class="slide__body">
+          <h2>What the reply looked like</h2>
+          <div class="you-agent-grid" style="align-items:start;">
+            <div>
+              <h3>Email, in order</h3>
+              <ol style="font-size:0.86rem;color:var(--ink-soft);margin-left:1.1rem;line-height:1.45;">
+                <li><strong>Her goal</strong>: quotes in her Wix dashboard, Inbox, and notifications</li>
+                <li><strong>Why it doesn't happen now</strong>: the form sends to Gmail through an outside service</li>
+                <li><strong>What she'll see after</strong>: Submissions, email alerts, Inbox, Automations</li>
+                <li><strong>Is it reversible?</strong> Yes</li>
+                <li><strong>Dashboard steps</strong>: create a "Quote request" form with the same fields and a file upload</li>
+                <li><strong>For your AI assistant</strong>: one full prompt to copy</li>
+              </ol>
+            </div>
+            <div>
+              <h3>The prompt (shortened)</h3>
+              <div class="prompt-box" style="font-size:0.6rem;max-height:none;">You are implementing Wix Forms for a Wix Headless site. Inspect the repo first.
+
+GOAL: Replace the outside email service on the #quote form with Wix Forms, so the owner gets Submissions, Inbox, email alerts and Automations. Keep the current design. Document how to roll back.
+
+FIELDS: name, email, phone, zip, product, quantity, customization, message, attachment (file, optional, 10MB max).
+
+1) Dashboard: create a "Quote request" form with the same fields + file upload.
+2) Server route: send each submission to Wix Forms. No secrets in the browser.
+3) Upload the logo file, attach it to the submission.
+4) Test one quote; confirm it in Forms → Submissions.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="51" data-notes="Five habits to take away from the three cases.">
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Wrap-up</span>
+          <span class="slide__index">Recap</span>
+        </header>
+        <div class="slide__body">
+          <h2>Five things to remember</h2>
+          <ol class="questions" style="max-width:44rem;">
+            <li><strong>Headless</strong> = the user's site + Wix business behind it. No Editor for visitor pages.</li>
+            <li><strong>How they built it</strong> tells you where they make changes.</li>
+            <li><strong>Read, understand, then approve.</strong> Ask the agent "why?" as often as you need.</li>
+            <li><strong>Write at the user's level.</strong> Give an AI prompt when the fix is in their own code.</li>
+            <li><strong>Bug, or code / API / login debugging?</strong> Transfer to PSG with a clear note.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="slide slide--cover" data-index="52" data-notes="Share the Help Center articles: reps can send these to users too.">
+        <div class="cover-accent" aria-hidden="true"></div>
+        <header class="slide__chrome">
+          <span class="slide__eyebrow">Thank you</span>
+          <span class="slide__index">End</span>
+        </header>
+        <h2 style="font-size:clamp(1.75rem,3.5vw,2.4rem);max-width:18ch;">Questions?</h2>
+        <p class="lead">Help Center articles you can send to users:</p>
+        <div class="next-grid">
+          <div><b><a href="https://support.wix.com/en/article/wix-headless-an-overview">Wix Headless: An Overview</a></b>What Headless is, ways to build</div>
+          <div><b><a href="https://support.wix.com/en/article/wix-headless-moving-your-wix-site-to-a-headless-site">Moving Your Wix Site to Headless</a></b>Requirements and steps</div>
+          <div><b><a href="https://support.wix.com/en/article/wix-forms-troubleshooting">Wix Forms: Troubleshooting</a></b>Missing notification emails</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="notes-panel" id="notes" aria-live="polite">
+    <strong>Presenter notes</strong>
+    <p id="notes-text"></p>
+  </div>
+
+  <footer class="controls">
+    <span class="hint">← → or Space</span>
+    <div class="controls__nav" aria-label="Slide navigation">
+      <button type="button" id="prev" aria-label="Previous slide">←</button>
+    </div>
+    <span class="controls__counter" id="counter">1 / 6</span>
+    <div class="dots" id="dots" aria-label="Slide dots"></div>
+    <div class="controls__nav">
+      <button type="button" id="next" aria-label="Next slide">→</button>
+    </div>
+    <button type="button" class="speaker-toggle" id="notes-toggle">Notes (N)</button>
+  </footer>
+
+  <script>
+    (function () {
+      var slides = Array.from(document.querySelectorAll(".slide"));
+      var total = slides.length;
+      var index = 0;
+      var counter = document.getElementById("counter");
+      var progress = document.getElementById("progress");
+      var dotsRoot = document.getElementById("dots");
+      var prev = document.getElementById("prev");
+      var next = document.getElementById("next");
+      var notesPanel = document.getElementById("notes");
+      var notesText = document.getElementById("notes-text");
+      var notesOpen = false;
+
+      slides.forEach(function (_, i) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("aria-label", "Go to slide " + (i + 1));
+        b.addEventListener("click", function () { go(i); });
+        dotsRoot.appendChild(b);
+      });
+
+      var dots = Array.from(dotsRoot.children);
+
+      function go(i) {
+        if (i < 0 || i >= total || i === index) return;
+        slides[index].classList.remove("is-active");
+        slides[index].classList.add("is-exit");
+        var old = index;
+        index = i;
+        slides[index].classList.add("is-active");
+        setTimeout(function () {
+          slides[old].classList.remove("is-exit");
+        }, 480);
+        updateUI();
+      }
+
+      function updateUI() {
+        counter.textContent = (index + 1) + " / " + total;
+        prev.disabled = index === 0;
+        next.disabled = index === total - 1;
+        progress.style.width = ((index + 1) / total * 100) + "%";
+        progress.setAttribute("aria-valuenow", Math.round((index + 1) / total * 100));
+        dots.forEach(function (d, i) {
+          d.setAttribute("aria-current", i === index ? "true" : "false");
+        });
+        var note = slides[index].getAttribute("data-notes") || "";
+        notesText.textContent = note;
+      }
+
+      prev.addEventListener("click", function () { go(index - 1); });
+      next.addEventListener("click", function () { go(index + 1); });
+
+      document.getElementById("notes-toggle").addEventListener("click", function () {
+        notesOpen = !notesOpen;
+        notesPanel.classList.toggle("is-open", notesOpen);
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.target.matches("input, textarea")) return;
+        if (e.key === "n" || e.key === "N") {
+          notesOpen = !notesOpen;
+          notesPanel.classList.toggle("is-open", notesOpen);
+          return;
+        }
+        if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === " ") {
+          e.preventDefault();
+          go(index + 1);
+        }
+        if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+          e.preventDefault();
+          go(index - 1);
+        }
+        if (e.key === "Home") { e.preventDefault(); go(0); }
+        if (e.key === "End") { e.preventDefault(); go(total - 1); }
+      });
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
